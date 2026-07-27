@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova Store</title>
+  
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #e3e6e6;
+      color: #0f1111;
+      padding-bottom: 80px;
+    }
+
+    /* --- الهيدر العلوي --- */
+    .amazon-header {
+      background-color: #131921;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 15px;
+      gap: 10px;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #ff9900;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .search-bar {
+      display: flex;
+      flex: 1;
+      max-width: 500px;
+      height: 38px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      outline: none;
+    }
+
+    .search-bar button {
+      background-color: #febd69;
+      border: none;
+      padding: 0 15px;
+      cursor: pointer;
+    }
+
+    .cart-link {
+      color: white;
+      text-decoration: none;
+      position: relative;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .cart-badge {
+      background-color: #ff9900;
+      color: #131921;
+      font-size: 0.75rem;
+      font-weight: bold;
+      border-radius: 50%;
+      padding: 2px 6px;
+      position: absolute;
+      top: -8px;
+      right: -10px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 12px;
+    }
+
+    .section-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      border: 2px solid #d5d9d9;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    .box-title {
+      font-size: 1.2rem;
+      color: #0f1111;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+      border-bottom: 3px solid #ff9900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 15px;
+    }
+
+    .product-card {
+      background: #fbfbfb;
+      border-radius: 8px;
+      padding: 12px;
+      border: 1px solid #e7e7e7;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: contain;
+      margin-bottom: 8px;
+    }
+
+    .product-card h3 {
+      font-size: 0.85rem;
+      height: 2.4em;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+
+    .price {
+      color: #B12704;
+      font-weight: bold;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .add-btn {
+      background-color: #ffd814;
+      border: 1px solid #fcd200;
+      color: #0f1111;
+      padding: 8px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.8rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* أزرار الآدمن للتحكم بالمنتج */
+    .admin-card-actions {
+      display: none;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .admin-btn-edit {
+      background: #007185;
+      color: white;
+      border: none;
+      padding: 5px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .admin-btn-delete {
+      background: #cc0c39;
+      color: white;
+      border: none;
+      padding: 5px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    /* 📲 شريط الموبايل السفلي */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background-color: #131921;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 12px 0;
+      border-top: 1px solid #232f3e;
+      z-index: 200;
+    }
+
+    .mobile-nav-btn {
+      color: #cccccc;
+      background: none;
+      border: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .mobile-nav-btn:hover {
+      color: #ff9900;
+    }
+
+    /* النافذة المنبثقة للطلب والسلة والآدمن */
+    .checkout-modal, .admin-panel {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 998;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .checkout-modal-content, .admin-content {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .close-modal-btn {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: #eee;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 11px 14px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fafafa;
+    }
+
+    .cart-items-wrapper {
+      background: #f7f8f8;
+      border: 1px solid #d5d9d9;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 15px 0;
+    }
+
+    #cart-items { list-style: none; }
+    #cart-items li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #e7e7e7;
+      font-size: 0.85rem;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #cc0c39;
+      font-weight: bold;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .summary-box {
+      background: #fff8ef;
+      border: 1px solid #ffe2bb;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .summary-row.total {
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-top: 1px solid #ffd299;
+      padding-top: 6px;
+      margin-top: 6px;
+    }
+
+    .submit-order-btn {
+      background-color: #25d366;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      width: 100%;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
+    .admin-btn-save {
+      background: #ff9900;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: bold;
+      width: 100%;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+
+    .admin-btn-close {
+      background: #666;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 6px;
+      width: 100%;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الهيدر -->
+  <header class="amazon-header">
+    <div class="top-nav">
+      <div class="logo" id="secret-logo">nova.store</div>
+      
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="ابحث عن منتج..." onkeyup="filterProducts()">
+        <button>🔍</button>
+      </div>
+
+      <div class="cart-link" onclick="openCheckoutModal()">
+        🛒 السلة <span id="cart-count" class="cart-badge">0</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <!-- 📦 المعرض الرئيسي -->
+    <div class="section-card">
+      <div class="box-title">
+        <span>🏷️ المنتجات</span>
+        <button class="secret-add-btn" id="add-prod-secret-btn" style="display:none; background:#ff9900; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;" onclick="openAdminModal()">+ إضافة منتج جديد</button>
+      </div>
+
+      <div class="products-grid" id="products-grid">
+        <!-- المنتجات -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 📲 شريط الموبايل السفلي -->
+  <nav class="mobile-nav">
+    <a href="#" class="mobile-nav-btn" style="color: #ff9900;">
+      <span>🏠 الرئيسية</span>
+    </a>
+    <a href="javascript:void(0)" onclick="openCheckoutModal()" class="mobile-nav-btn">
+      <span>🛒 السلة</span>
+    </a>
+  </nav>
+
+  <!-- 📥 نافذة السلة وتأكيد الطلب -->
+  <div class="checkout-modal" id="checkout-modal">
+    <div class="checkout-modal-content">
+      <button class="close-modal-btn" onclick="closeCheckoutModal()">✕</button>
+      
+      <h3 style="margin-bottom: 12px; border-bottom: 2px solid #ff9900; padding-bottom: 5px;">👤 معلومات التوصيل</h3>
+      <input type="text" id="cust-name" class="input-field" placeholder="الاسم الكامل" required>
+      <input type="tel" id="cust-phone" class="input-field" placeholder="رقم الهاتف (مثال: 70123456)" required>
+      <input type="text" id="cust-address" class="input-field" placeholder="العنوان (المنطقة / الشارع)" required>
+
+      <h3 style="margin: 15px 0 5px 0; border-bottom: 2px solid #232f3e; padding-bottom: 5px;">🛒 ملخص السلة</h3>
+      <div class="cart-items-wrapper">
+        <ul id="cart-items">
+          <li style="color: #777; justify-content: center;">السلة فارغة حالياً</li>
+        </ul>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-row">
+          <span>مجموع المنتجات:</span>
+          <span id="subtotal-price">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>خدمة التوصيل 🚚:</span>
+          <span id="delivery-price">$4.00</span>
+        </div>
+        <div class="summary-row total">
+          <span>المجموع الكلي:</span>
+          <span id="total-price" style="color: #B12704;">$0.00</span>
+        </div>
+      </div>
+
+      <button class="submit-order-btn" onclick="checkoutWhatsApp()">تأكيد وإرسال الطلب عبر الواتساب 📲</button>
+    </div>
+  </div>
+
+  <!-- ⚙️ النافذة السرية للآدمن (إضافة / تعديل منتج) -->
+  <div class="admin-panel" id="admin-modal">
+    <div class="admin-content">
+      <h3 id="admin-modal-title" style="margin-bottom: 15px; border-bottom: 2px solid #ff9900; padding-bottom: 5px;">إضافة منتج جديد</h3>
+      <input type="hidden" id="edit-prod-id">
+      <input type="text" id="p-name" class="input-field" placeholder="اسم المنتج">
+      <input type="number" id="p-price" class="input-field" placeholder="السعر بالدولار ($)">
+      <input type="text" id="p-img" class="input-field" placeholder="رابط الصورة أو اسمها (مثال: images/prod.jpg)">
+      
+      <button class="admin-btn-save" onclick="saveProduct()">حفظ المنتج ونشره</button>
+      <button class="admin-btn-close" onclick="closeAdminModal()">إلغاء وإغلاق</button>
+    </div>
+  </div>
+
+  <script>
+    const adminPassword = "TORA BIKA";
+    const deliveryFee = 4; // تكلفة التوصيل ثابتة $4
+
+    const defaultProducts = [
+      { id: 1, name: "سيروم لاروش بوزيه B5", price: 22, img: "images/serum.jpg" },
+      { id: 2, name: "واقي شمس فيشي SPF50", price: 18, img: "images/sunscreen.jpg" }
+    ];
+
+    let products = JSON.parse(localStorage.getItem('nova_products')) || defaultProducts;
+    
+    let cart = [];
+    let subtotal = 0;
+    let total = 0;
+    let isAdmin = false;
+
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      grid.innerHTML = '';
+      products.forEach(p => grid.appendChild(createCard(p)));
+    }
+
+    function createCard(p) {
+      const card = document.createElement('div');
+      card.className = 'product-card';
+      card.setAttribute('data-name', p.name.toLowerCase());
+
+      card.innerHTML = `
+        <img src="${p.img}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/150'">
+        <h3>${p.name}</h3>
+        <p class="price">$${p.price}.00</p>
+        <button class="add-btn" onclick="addToCart('${p.name}', ${p.price})">إضافة للسلة</button>
+        <div class="admin-card-actions" style="display: ${isAdmin ? 'flex' : 'none'};">
+          <button class="admin-btn-edit" onclick="openEditModal(${p.id})">✏️ تعديل</button>
+          <button class="admin-btn-delete" onclick="deleteProduct(${p.id})">🗑️ حذف</button>
+        </div>
+      `;
+      return card;
+    }
+
+    // --- تسجيل الدخول السري للآدمن (الضغط 5 مرات على اللوغو) ---
+    const secretLogo = document.getElementById('secret-logo');
+    let tapCount = 0;
+
+    secretLogo.addEventListener('click', function() {
+      tapCount++;
+      if (tapCount >= 5) {
+        triggerAdminAuth();
+        tapCount = 0;
+      }
+      setTimeout(() => tapCount = 0, 3000);
+    });
+
+    function triggerAdminAuth() {
+      if (isAdmin) {
+        alert("أنت مسجل الدخول بالفعل كآدمن!");
+        return;
+      }
+      let pass = prompt("ادخل كلمة السر الخاصة بك:");
+      if (pass && pass.trim().toUpperCase() === adminPassword.toUpperCase()) {
+        isAdmin = true;
+        alert("تم التوثيق بنجاح! تم تفعيل وضع التعديل والآدمن.");
+        document.getElementById('add-prod-secret-btn').style.display = 'inline-block';
+        renderProducts();
+      } else if (pass !== null) {
+        alert("كلمة السر خاطئة!");
+      }
+    }
+
+    // فتح نافذة الإضافة
+    function openAdminModal() {
+      document.getElementById('admin-modal-title').textContent = "إضافة منتج جديد";
+      document.getElementById('edit-prod-id').value = "";
+      document.getElementById('p-name').value = "";
+      document.getElementById('p-price').value = "";
+      document.getElementById('p-img').value = "";
+      document.getElementById('admin-modal').style.display = 'flex';
+    }
+
+    // فتح نافذة التعديل لمنتج معين
+    function openEditModal(id) {
+      const prod = products.find(p => p.id === id);
+      if (prod) {
+        document.getElementById('admin-modal-title').textContent = "تعديل المنتج";
+        document.getElementById('edit-prod-id').value = prod.id;
+        document.getElementById('p-name').value = prod.name;
+        document.getElementById('p-price').value = prod.price;
+        document.getElementById('p-img').value = prod.img;
+        document.getElementById('admin-modal').style.display = 'flex';
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').style.display = 'none';
+    }
+
+    // حفظ المنتج (سواء كان إضافة أو تعديل)
+    function saveProduct() {
+      let id = document.getElementById('edit-prod-id').value;
+      let name = document.getElementById('p-name').value.trim();
+      let price = parseFloat(document.getElementById('p-price').value);
+      let img = document.getElementById('p-img').value.trim() || 'https://via.placeholder.com/150';
+
+      if (!name || isNaN(price)) {
+        alert("يرجى إدخال اسم وسعر صحيحين!");
+        return;
+      }
+
+      if (id) {
+        // تعديل منتج موجود
+        let index = products.findIndex(p => p.id == id);
+        if (index !== -1) {
+          products[index] = { id: Number(id), name, price, img };
+        }
+      } else {
+        // إضافة منتج جديد
+        let newItem = { id: Date.now(), name, price, img };
+        products.push(newItem);
+      }
+
+      localStorage.setItem('nova_products', JSON.stringify(products));
+      renderProducts();
+      closeAdminModal();
+    }
+
+    function deleteProduct(id) {
+      if (confirm("هل أنت متأكد من حذف هذا المنتج؟")) {
+        products = products.filter(p => p.id !== id);
+        localStorage.setItem('nova_products', JSON.stringify(products));
+        renderProducts();
+      }
+    }
+
+    function openCheckoutModal() {
+      document.getElementById('checkout-modal').style.display = 'flex';
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').style.display = 'none';
+    }
+
+    function addToCart(name, price) {
+      cart.push({ name, price });
+      recalculateTotal();
+      updateCartUI();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      recalculateTotal();
+      updateCartUI();
+    }
+
+    function recalculateTotal() {
+      subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+      total = cart.length > 0 ? (subtotal + deliveryFee) : 0;
+    }
+
+    function updateCartUI() {
+      const cartList = document.getElementById('cart-items');
+      const subtotalPriceEl = document.getElementById('subtotal-price');
+      const totalPriceEl = document.getElementById('total-price');
+      const cartCount = document.getElementById('cart-count');
+      
+      cartList.innerHTML = '';
+      cartCount.textContent = cart.length;
+      
+      if (cart.length === 0) {
+        cartList.innerHTML = '<li style="color: #777; justify-content: center;">السلة فارغة حالياً</li>';
+        subtotalPriceEl.textContent = '$0.00';
+        totalPriceEl.textContent = '$0.00';
+        return;
+      }
+
+      cart.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <div>
+            <button class="remove-btn" onclick="removeFromCart(${index})">✕</button>
+            <span>${item.name}</span>
+          </div>
+          <span style="font-weight: bold; color: #B12704;">$${item.price}.00</span>
+        `;
+        cartList.appendChild(li);
+      });
+      
+      subtotalPriceEl.textContent = `$${subtotal}.00`;
+      totalPriceEl.textContent = `$${total}.00`;
+    }
+
+    function filterProducts() {
+      let input = document.getElementById('search-input').value.toLowerCase();
+      let cards = document.getElementsByClassName('product-card');
+
+      for (let i = 0; i < cards.length; i++) {
+        let name = cards[i].getAttribute('data-name');
+        if (name.includes(input)) {
+          cards[i].style.display = "flex";
+        } else {
+          cards[i].style.display = "none";
+        }
+      }
+    }
+
+    function checkoutWhatsApp() {
+      if (cart.length === 0) {
+        alert("السلة فارغة! أضف منتجاً أولاً.");
+        return;
+      }
+
+      let name = document.getElementById('cust-name').value.trim();
+      let phone = document.getElementById('cust-phone').value.trim().replace(/\s+/g, '');
+      let address = document.getElementById('cust-address').value.trim();
+
+      // فحص صحة رقم الهاتف اللبناني
+      let phoneRegex = /^(03|70|71|76|78|81)\d{6}$/;
+
+      if (!name || !phone || !address) {
+        alert("يرجى تعبئة جميع البيانات.");
+        return;
+      }
+
+      if (!phoneRegex.test(phone)) {
+        alert("يرجى إدخال رقم هاتف لبناني صحيح مكون من 8 أرقام (مثال: 70123456).");
+        return;
+      }
+      
+      let phoneNumber = "96170569310"; // ضع رقم الواتساب الخاص بك هنا
+      
+      let message = "🛒 *طلب جديد من Nova Store:*\n\n";
+      message += "👤 *بيانات الزبون:*\n";
+      message += `▫️ *الاسم:* ${name}\n`;
+      message += `▫️ *الهاتف:* ${phone}\n`;
+      message += `▫️ *العنوان:* ${address}\n\n`;
+
+      message += "📦 *المنتجات المطلوبة:*\n";
+      cart.forEach(item => {
+        message += `▪️ ${item.name} - $${item.price}.00\n`;
+      });
+      
+      message += `\n💵 *مجموع المنتجات:* $${subtotal}.00`;
+      message += `\n🚚 *خدمة التوصيل:* $${deliveryFee}.00`;
+      message += `\n💰 *المجموع الكلي المطلوب:* $${total}.00`;
+      
+      let url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank');
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
